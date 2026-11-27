@@ -13,7 +13,7 @@
 在 PowerShell 中执行以下命令。
 
 ```powershell
-git clone https://github.com/Ehicy/srtp-arm-sorting.git
+git clone https://github.com/srtp-forgevision/srtp-arm-sorting.git
 cd srtp-arm-sorting
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
