@@ -1,0 +1,71 @@
+<mujoco model="Panda pick and place">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.002" cone="elliptic" integrator="implicitfast"/>
+  <statistic center="0 0.12 0.14" extent="1.15"/>
+  <visual>
+    <global azimuth="170" elevation="-21" offwidth="1280" offheight="720"/>
+    <quality shadowsize="3072"/>
+    <headlight ambient="0.32 0.32 0.32" diffuse="0.48 0.48 0.48" specular="0.12 0.12 0.12"/>
+    <rgba haze="0.78 0.84 0.87 1"/>
+  </visual>
+  <asset>
+    <model name="panda_arm" file="models/franka_emika_panda/panda.xml"/>
+    <texture name="sky" type="skybox" builtin="gradient" rgb1="0.53 0.66 0.74" rgb2="0.86 0.89 0.91" width="512" height="3072"/>
+    <texture name="floor_grid" type="2d" builtin="checker" rgb1="0.54 0.60 0.62" rgb2="0.55 0.61 0.63" width="512" height="512"/>
+    <material name="floor_finish" texture="floor_grid" texrepeat="1.5 1.5" texuniform="true" specular="0.05"/>
+    <material name="frame" rgba="0.12 0.22 0.25 1"/>
+    <material name="wood" rgba="0.76 0.52 0.31 1" specular="0.16"/>
+    <material name="teal" rgba="0.08 0.43 0.43 1"/>
+    <material name="roller_steel" rgba="0.65 0.75 0.77 1" specular="0.65" shininess="0.58"/>
+  </asset>
+  <default>
+    <default class="trim">
+      <geom type="box" contype="0" conaffinity="0" group="1" material="frame" mass="0"/>
+    </default>
+  </default>
+  <worldbody>
+    <attach model="panda_arm" body="link0" prefix="panda_"/>
+    <light pos="1 -1.2 2.4" dir="-0.32 0.35 -1" diffuse="0.75 0.73 0.68" directional="true"/>
+    <light pos="-1 1 1.6" dir="0.5 -0.3 -1" diffuse="0.35 0.40 0.47" castshadow="false"/>
+    <geom name="floor" type="plane" size="0 0 0.05" pos="0 0 -0.39" material="floor_finish"/>
+    <geom name="pedestal" type="box" pos="0 0 -0.198" size="0.125 0.125 0.192" material="frame"/>
+    <geom class="trim" pos="0 0 -0.006" size="0.14 0.14 0.006" material="roller_steel"/>
+
+    <body name="table" pos="0 -0.50 0">
+      <geom name="tabletop" type="box" pos="0 0 0.14" size="0.22 0.215 0.02" material="wood"/>
+      <geom class="trim" pos="0 0 0.105" size="0.20 0.195 0.015"/>
+      <replicate count="2" offset="0.35 0 0">
+        <replicate count="2" offset="0 0.34 0">
+          <geom class="trim" pos="-0.175 -0.17 -0.145" size="0.017 0.017 0.245"/>
+        </replicate>
+      </replicate>
+    </body>
+
+    <body name="conveyor" pos="0 0.30 0">
+      <!-- A velocity drive turns each roller about -X and carries the cube toward +Y. -->
+      <replicate count="26" offset="0 0.026 0">
+        <body name="roller" pos="0 0 0.1475">
+          <joint name="axle" type="hinge" axis="-1 0 0" damping="0.00003"/>
+          <geom name="drum" type="cylinder" size="0.0125 0.137" quat="1 0 1 0"
+                mass="0.045" material="roller_steel" contype="4" conaffinity="1" friction="1 0.002 0.0001"/>
+        </body>
+      </replicate>
+      <replicate count="2" offset="0.292 0 0">
+        <geom type="box" pos="-0.146 0.325 0.119" size="0.009 0.344 0.023" material="teal"/>
+        <replicate count="2" offset="0 0.55 0">
+          <geom class="trim" pos="-0.146 0.05 -0.147" size="0.014 0.016 0.243"/>
+        </replicate>
+      </replicate>
+    </body>
+
+    <body name="cube" pos="0 -0.50 0.185">
+      <freejoint name="cube_free"/>
+      <geom name="parcel" type="box" size="0.025 0.025 0.025" mass="0.045"
+            rgba="1 0.31 0.045 1" condim="4" friction="1.1 0.004 0.0002"/>
+      <geom class="trim" pos="0 0 0.0251" size="0.018 0.004 0.0001" rgba="1 0.81 0.53 1"/>
+    </body>
+  </worldbody>
+  <actuator>
+    <velocity name="conveyor_motor" joint="axle" kv="0.006" forcerange="-0.04 0.04"/>
+  </actuator>
+</mujoco>

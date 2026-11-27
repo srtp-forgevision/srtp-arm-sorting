@@ -1,0 +1,35 @@
+<mujoco model="powered roller line">
+  <compiler angle="radian"/>
+  <asset>
+    <material name="steel" rgba=".50 .61 .66 1" specular=".55" shininess=".55"/>
+    <material name="rail" rgba=".055 .27 .29 1"/>
+    <material name="frame" rgba=".13 .18 .20 1"/>
+  </asset>
+  <worldbody>
+    <body name="line">
+      <replicate count="49" offset=".026 0 0">
+        <body name="roller" pos="-.624 0 .1475">
+          <joint name="axle" type="hinge" axis="0 1 0" damping=".00003"/>
+          <geom name="drum" type="cylinder" size=".0125 .126" quat="1 1 0 0" mass=".045"
+                material="steel" contype="4" conaffinity="1" friction="1 .002 .0001"/>
+        </body>
+      </replicate>
+      <replicate count="2" offset="0 .274 0">
+        <geom type="box" pos="0 -.137 .111" size=".644 .010 .03" material="rail"/>
+        <geom type="box" pos="0 -.137 .138" size=".642 .0105 .0025" material="steel"/>
+        <replicate count="3" offset=".53 0 0">
+          <geom type="box" pos="-.53 -.137 -.155" size=".014 .014 .245" material="frame"/>
+          <geom type="box" pos="-.53 -.137 -.391" size=".026 .024 .009" material="steel"/>
+        </replicate>
+        <geom type="box" pos="0 -.137 -.235" size=".54 .009 .011" material="frame"/>
+        <!-- Chevrons follow local +X, the surface velocity on this conveyor. -->
+        <replicate count="3" offset=".46 0 0">
+          <geom type="capsule" fromto="-.48 -.148 .125 -.456 -.148 .111" size=".003" rgba=".94 .83 .44 1" contype="0" conaffinity="0"/>
+          <geom type="capsule" fromto="-.456 -.148 .111 -.48 -.148 .097" size=".003" rgba=".94 .83 .44 1" contype="0" conaffinity="0"/>
+        </replicate>
+      </replicate>
+      <geom type="box" pos="0 0 .083" size=".632 .122 .015" material="frame"/>
+    </body>
+  </worldbody>
+  <actuator><velocity name="motor" joint="axle" kv=".009" forcerange="-.06 .06"/></actuator>
+</mujoco>

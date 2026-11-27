@@ -1,0 +1,4 @@
+mujoco-core[rendering]==4.0.1
+numpy==2.5.5
+imageio-ffmpeg==0.8.1
+pillow==13.0.0
