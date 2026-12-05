@@ -18,6 +18,8 @@ CAMERA = "panda_wrist_rgb"
 
 @dataclass(frozen=True)
 class CameraFrame:
+    """Single synchronized RGB-D camera capture with intrinsics and optical pose."""
+
     timestamp: float
     rgb: np.ndarray
     depth_m: np.ndarray
@@ -25,6 +27,7 @@ class CameraFrame:
     T_world_optical: np.ndarray
 
     def orange_pixels_at(self, world_position):
+        """Count orange pixels near a world point (retained for legacy cube demos)."""
         transform = self.T_world_optical
         xyz = transform[:3, :3].T @ (world_position - transform[:3, 3])
         if xyz[2] <= 0:
@@ -34,8 +37,8 @@ class CameraFrame:
         radius = 36
         if x < 0 or x >= WIDTH or y < 0 or y >= HEIGHT:
             return 0
-        roi = self.rgb[max(0, y-radius):min(HEIGHT, y+radius+1),
-                       max(0, x-radius):min(WIDTH, x+radius+1)].astype(np.int16)
+        roi = self.rgb[max(0, y - radius):min(HEIGHT, y + radius + 1),
+                       max(0, x - radius):min(WIDTH, x + radius + 1)].astype(np.int16)
         r, g, b = roi.transpose(2, 0, 1)
         return int(np.count_nonzero((r > 115) & (r > g * 1.45) & (g > b + 12)))
 
@@ -60,6 +63,7 @@ class CameraFrame:
             dep,
         ], axis=-1)
         pts_w = pts_cam @ transform[:3, :3].T + transform[:3, 3]
+        # Segment bright, low-saturation aluminum pixels elevated above the 0.160 m rollers.
         lum = rgb.mean(axis=-1)
         sat = rgb.max(axis=-1) - rgb.min(axis=-1)
         mask = (pts_w[..., 2] > 0.163) & (pts_w[..., 2] < 0.180) & (lum > 110) & (sat < 45)
@@ -72,6 +76,7 @@ class CameraFrame:
         outer = rel[np.sum(rel * rel, axis=1) > 0.015 ** 2]
         if len(outer) < 20:
             outer = rel
+        # Minimize axis-aligned bounding-box area across 90 deg to recover square flange yaw.
         angles = np.linspace(-math.pi / 4, math.pi / 4, 91)
         ca, sa = np.cos(angles), np.sin(angles)
         rx = outer[:, 0:1] * ca + outer[:, 1:2] * sa
@@ -82,15 +87,18 @@ class CameraFrame:
 
 
 class WristCamera:
+    """Offscreen MuJoCo RGB-D renderer bound to the wrist RGB camera."""
+
     def __init__(self, model):
         self.renderer = mujoco.Renderer(model, height=HEIGHT, width=WIDTH)
         self.options = mujoco.MjvOption()
         self.options.flags[mujoco.mjtVisFlag.mjVIS_RANGEFINDER] = 0
         self.index = model.camera(CAMERA).id
         focal = HEIGHT / (2 * math.tan(math.radians(model.cam_fovy[self.index]) / 2))
-        self.K = np.array([[focal, 0, (WIDTH-1)/2], [0, focal, (HEIGHT-1)/2], [0, 0, 1]])
+        self.K = np.array([[focal, 0, (WIDTH - 1) / 2], [0, focal, (HEIGHT - 1) / 2], [0, 0, 1]])
 
     def capture(self, data):
+        """Render RGB + metric depth and return CameraFrame in optical convention (+X right, +Y down, +Z forward)."""
         self.renderer.update_scene(data, camera=self.index, scene_option=self.options)
         rgb = self.renderer.render()
         self.renderer.enable_depth_rendering()
@@ -104,21 +112,24 @@ class WristCamera:
         return CameraFrame(float(data.time), rgb, depth, self.K, pose)
 
     def close(self):
+        """Release the offscreen MuJoCo renderer."""
         self.renderer.close()
 
 
 def rgb_png(rgb):
+    """Encode an HxWx3 uint8 RGB array as PNG bytes without external dependencies."""
     def chunk(kind, data):
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
     h, w = rgb.shape[:2]
     scanlines = np.zeros((h, 1 + w * 3), dtype=np.uint8)
     scanlines[:, 1:] = rgb.reshape(h, -1)
-    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w,h,8,2,0,0,0))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
             + chunk(b"IDAT", zlib.compress(scanlines.tobytes(), 2)) + chunk(b"IEND", b""))
 
 
 @contextmanager
 def camera_server(cell, port):
+    """Serve live RGB preview, /rgb.png, /frame.npz, and /status.json over localhost HTTP."""
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
             path = self.path.partition("?")[0]

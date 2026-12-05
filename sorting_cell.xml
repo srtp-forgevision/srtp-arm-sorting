@@ -40,9 +40,10 @@
       </replicate>
       <geom type="box" pos=".058 0 .257" size=".006 .139 .001" rgba=".93 .70 .27 1"/>
     </body>
-    <!-- A transverse photoeye indexes the leading edge of the incoming part. -->
+    <!-- Transverse photoeye at Z=0.164 m targets the 8 mm endcap flange above the 0.160 m rollers. -->
     <geom name="photoeye_housing" type="box" pos=".021 -.649 .152" size=".013 .010 .024" rgba=".11 .14 .17 1"/>
     <site name="photoeye" pos=".021 -.638 .164" zaxis="0 1 0" size=".002" rgba=".30 .85 .43 1"/>
+    <!-- 3-slot recycled NEMA 17 front endcap pool (origin at bottom face Z=0). -->
     <replicate count="3" offset=".10 0 0">
       <body name="part" pos="-1.7 2 -.399">
         <freejoint name="part_free"/>

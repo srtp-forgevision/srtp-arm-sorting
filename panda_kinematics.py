@@ -7,7 +7,7 @@ import numpy as np
 
 
 def arm_pose(model, radius, height):
-    """Planar IK for this cell. Keep the gripper vertical and solve shoulder/elbow."""
+    """Solve planar 2-DOF shoulder/elbow IK for radius and height (m), returning 7 Panda joint angles (rad) with vertical-down gripper."""
     scratch = mujoco.MjData(model)
     joints = np.array([model.joint(f"panda_joint{i}").qposadr[0] for i in range(1, 8)])
     hand = scratch.body("panda_hand")
