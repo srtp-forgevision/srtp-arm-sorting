@@ -1,0 +1,82 @@
+<mujoco model="nema17_front_endcap">
+  <compiler meshdir="assets" angle="radian"/>
+
+  <default>
+    <default class="nema17_endcap">
+      <geom rgba="0.76 0.78 0.80 1"/>
+      <default class="visual">
+        <geom group="2" type="mesh" contype="0" conaffinity="0" mass="0"/>
+      </default>
+      <default class="collision">
+        <geom group="3" type="mesh" condim="4" friction="0.8 0.005 0.0005" mass="0" rgba="0.25 0.65 0.85 0.45"/>
+      </default>
+    </default>
+  </default>
+
+  <asset>
+    <material name="aluminum_adc12" rgba="0.76 0.78 0.80 1" specular="0.65" shininess="0.6" reflectance="0.15"/>
+    <mesh name="endcap_visual" file="nema17_front_endcap_visual.obj"/>
+
+    <mesh name="col_lower_0" file="col_lower_0.stl"/>
+    <mesh name="col_lower_1" file="col_lower_1.stl"/>
+    <mesh name="col_lower_2" file="col_lower_2.stl"/>
+    <mesh name="col_lower_3" file="col_lower_3.stl"/>
+    <mesh name="col_lower_4" file="col_lower_4.stl"/>
+    <mesh name="col_lower_5" file="col_lower_5.stl"/>
+    <mesh name="col_lower_6" file="col_lower_6.stl"/>
+    <mesh name="col_lower_7" file="col_lower_7.stl"/>
+
+    <mesh name="col_upper_0" file="col_upper_0.stl"/>
+    <mesh name="col_upper_1" file="col_upper_1.stl"/>
+    <mesh name="col_upper_2" file="col_upper_2.stl"/>
+    <mesh name="col_upper_3" file="col_upper_3.stl"/>
+    <mesh name="col_upper_4" file="col_upper_4.stl"/>
+    <mesh name="col_upper_5" file="col_upper_5.stl"/>
+    <mesh name="col_upper_6" file="col_upper_6.stl"/>
+    <mesh name="col_upper_7" file="col_upper_7.stl"/>
+
+    <mesh name="col_spigot_0" file="col_spigot_0.stl"/>
+    <mesh name="col_spigot_1" file="col_spigot_1.stl"/>
+    <mesh name="col_spigot_2" file="col_spigot_2.stl"/>
+    <mesh name="col_spigot_3" file="col_spigot_3.stl"/>
+    <mesh name="col_spigot_4" file="col_spigot_4.stl"/>
+    <mesh name="col_spigot_5" file="col_spigot_5.stl"/>
+    <mesh name="col_spigot_6" file="col_spigot_6.stl"/>
+    <mesh name="col_spigot_7" file="col_spigot_7.stl"/>
+  </asset>
+
+  <worldbody>
+    <!-- Canonical frame: Z=0 rear stator face, Z=0.008 front flange face, Z=0.010 spigot top -->
+    <body name="nema17_front_endcap" childclass="nema17_endcap">
+      <inertial pos="0 0 0.00473176" mass="0.02777092" diaginertia="4.735955e-06 4.735955e-06 9.133352e-06"/>
+      <geom name="endcap_visual" class="visual" mesh="endcap_visual" material="aluminum_adc12"/>
+
+      <geom class="collision" mesh="col_lower_0"/>
+      <geom class="collision" mesh="col_lower_1"/>
+      <geom class="collision" mesh="col_lower_2"/>
+      <geom class="collision" mesh="col_lower_3"/>
+      <geom class="collision" mesh="col_lower_4"/>
+      <geom class="collision" mesh="col_lower_5"/>
+      <geom class="collision" mesh="col_lower_6"/>
+      <geom class="collision" mesh="col_lower_7"/>
+
+      <geom class="collision" mesh="col_upper_0"/>
+      <geom class="collision" mesh="col_upper_1"/>
+      <geom class="collision" mesh="col_upper_2"/>
+      <geom class="collision" mesh="col_upper_3"/>
+      <geom class="collision" mesh="col_upper_4"/>
+      <geom class="collision" mesh="col_upper_5"/>
+      <geom class="collision" mesh="col_upper_6"/>
+      <geom class="collision" mesh="col_upper_7"/>
+
+      <geom class="collision" mesh="col_spigot_0"/>
+      <geom class="collision" mesh="col_spigot_1"/>
+      <geom class="collision" mesh="col_spigot_2"/>
+      <geom class="collision" mesh="col_spigot_3"/>
+      <geom class="collision" mesh="col_spigot_4"/>
+      <geom class="collision" mesh="col_spigot_5"/>
+      <geom class="collision" mesh="col_spigot_6"/>
+      <geom class="collision" mesh="col_spigot_7"/>
+    </body>
+  </worldbody>
+</mujoco>
