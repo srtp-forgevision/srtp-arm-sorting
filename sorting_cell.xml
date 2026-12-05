@@ -11,6 +11,7 @@
   <asset>
     <model name="robot" file="models/franka_emika_panda/panda_wrist.xml"/>
     <model name="conveyor" file="models/conveyor.xml"/>
+    <model name="endcap" file="models/nema17_front_endcap/nema17_front_endcap.xml"/>
     <texture name="sky" type="skybox" builtin="gradient" rgb1=".52 .63 .69" rgb2=".84 .88 .90" width="256" height="1536"/>
     <texture name="grid" type="2d" builtin="checker" rgb1=".45 .50 .52" rgb2=".48 .53 .55" width="256" height="256"/>
     <material name="floor" texture="grid" texrepeat="2 2" texuniform="true"/>
@@ -40,12 +41,12 @@
       <geom type="box" pos=".058 0 .257" size=".006 .139 .001" rgba=".93 .70 .27 1"/>
     </body>
     <!-- A transverse photoeye indexes the leading edge of the incoming part. -->
-    <geom name="photoeye_housing" type="box" pos=".023 -.649 .162" size=".013 .010 .030" rgba=".11 .14 .17 1"/>
-    <site name="photoeye" pos=".023 -.638 .185" zaxis="0 1 0" size=".002" rgba=".30 .85 .43 1"/>
+    <geom name="photoeye_housing" type="box" pos=".021 -.649 .152" size=".013 .010 .024" rgba=".11 .14 .17 1"/>
+    <site name="photoeye" pos=".021 -.638 .164" zaxis="0 1 0" size=".002" rgba=".30 .85 .43 1"/>
     <replicate count="3" offset=".10 0 0">
-      <body name="part" pos="-1.7 2 -.374">
+      <body name="part" pos="-1.7 2 -.399">
         <freejoint name="part_free"/>
-        <geom name="parcel" type="box" size=".025 .025 .025" mass=".045" condim="4" friction="1.1 .004 .0002" rgba="1 .25 .025 0"/>
+        <attach model="endcap" body="nema17_front_endcap" prefix="endcap_"/>
       </body>
     </replicate>
   </worldbody>

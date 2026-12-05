@@ -39,6 +39,47 @@ class CameraFrame:
         r, g, b = roi.transpose(2, 0, 1)
         return int(np.count_nonzero((r > 115) & (r > g * 1.45) & (g > b + 12)))
 
+    def detect_endcap_at(self, world_position, radius=64):
+        """Detect an aluminum NEMA 17 endcap via RGB-D and return (count, (cx, cy, yaw))."""
+        transform = self.T_world_optical
+        xyz = transform[:3, :3].T @ (world_position - transform[:3, 3])
+        if xyz[2] <= 0:
+            return 0, None
+        u, v = (self.K @ xyz)[:2] / xyz[2]
+        cx, cy = round(u), round(v)
+        if cx < 0 or cx >= WIDTH or cy < 0 or cy >= HEIGHT:
+            return 0, None
+        y0, y1 = max(0, cy - radius), min(HEIGHT, cy + radius + 1)
+        x0, x1 = max(0, cx - radius), min(WIDTH, cx + radius + 1)
+        rgb = self.rgb[y0:y1, x0:x1].astype(np.int16)
+        dep = self.depth_m[y0:y1, x0:x1]
+        ys, xs = np.mgrid[y0:y1, x0:x1]
+        pts_cam = np.stack([
+            (xs - self.K[0, 2]) * dep / self.K[0, 0],
+            (ys - self.K[1, 2]) * dep / self.K[1, 1],
+            dep,
+        ], axis=-1)
+        pts_w = pts_cam @ transform[:3, :3].T + transform[:3, 3]
+        lum = rgb.mean(axis=-1)
+        sat = rgb.max(axis=-1) - rgb.min(axis=-1)
+        mask = (pts_w[..., 2] > 0.163) & (pts_w[..., 2] < 0.180) & (lum > 110) & (sat < 45)
+        count = int(np.count_nonzero(mask))
+        if count < 500:
+            return count, None
+        xy = pts_w[mask, :2]
+        center = xy.mean(axis=0)
+        rel = xy - center
+        outer = rel[np.sum(rel * rel, axis=1) > 0.015 ** 2]
+        if len(outer) < 20:
+            outer = rel
+        angles = np.linspace(-math.pi / 4, math.pi / 4, 91)
+        ca, sa = np.cos(angles), np.sin(angles)
+        rx = outer[:, 0:1] * ca + outer[:, 1:2] * sa
+        ry = -outer[:, 0:1] * sa + outer[:, 1:2] * ca
+        areas = (rx.max(axis=0) - rx.min(axis=0)) * (ry.max(axis=0) - ry.min(axis=0))
+        est_yaw = float(angles[int(np.argmin(areas))])
+        return count, (float(center[0]), float(center[1]), est_yaw)
+
 
 class WristCamera:
     def __init__(self, model):
