@@ -4,7 +4,13 @@
 
 ## 电缆防水接头分拣
 
-[腕部 RGB-D 检测与 31 张照片的试验结果](vision/README.md)
+[工位实景渲染](docs/gland/gland_overview.png) · [正上方视图](docs/gland/gland_top.png) · [流程布局图](docs/gland/layout.png) · [布局图 SVG](docs/gland/layout.svg) · [设计草图](docs/gland/concept.png)
+
+布局图绘制于编号分流阶段，当前版本使用腕部深度图进行初检。
+
+[腕部 RGB-D 检测与 31 张照片的试验结果](vision/README.md) · [腕部成像噪声对照实验](vision/NOISE.md)
+
+双击 `run_noisy.cmd` 可运行中度噪声演示。`run_demo.cmd` 仍默认使用理想成像。网页显示当前模式和抓取前检测框。
 
 - 双击 `run_demo.cmd` 自动演示，双击 `run_review.cmd` 启动人工复核。两种模式都会打开本地腕部检测网页。双击 `run_endcap.cmd` 运行原版 NEMA 17 端盖演示。
 - 固定相机拍摄上料图像。机械臂根据腕部深度图计算接头长轴方向并对齐夹爪。合格件放入右侧绿箱，有偏差件放入左侧红箱。待复核件进入后方八工位独立环线，复核后再次抓取。

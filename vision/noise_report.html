@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>腕部 RGB-D · 微孔检出实验</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:32px 22px;max-width:1080px;background:#f4f7f9;color:#16324a;font:16px/1.65 "Microsoft YaHei",sans-serif}
+h1,h2,p{margin:6px 0 12px}h1{font-size:30px}h2{font-size:20px}small,p{color:#48637a}
+section{background:white;border:1px solid #dee7ef;border-radius:14px;padding:20px;margin:18px 0}
+header,nav,.grid{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{justify-content:flex-start}em{font-style:normal;font-size:13px;color:#00776f;letter-spacing:2px;font-weight:bold}
+select,button{font:inherit;font-size:14px;cursor:pointer;color:#15374e;background:#eef3f7;border:1px solid #dbe4ec;padding:6px 13px;border-radius:7px}
+button.active{background:#16324a;color:white}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:15px}
+td,th{text-align:left;padding:12px 10px;border-bottom:1px solid #e8edf1}th{font-size:14px;color:#496780;background:#f2f6f8}
+td:nth-child(2){min-width:180px}i{display:block;height:5px;margin-top:5px;border-radius:6px;background:#e3ecf3}b{display:block;background:#008578;border-radius:6px;height:100%}
+figure{flex:1;margin:0;min-width:235px}canvas{width:100%;aspect-ratio:4/3;border-radius:8px;background:#102134;display:block;margin:10px 0}
+figcaption{font-weight:bold}footer{font-size:14px;color:#496780}#rows tr.selected{background:#f0fafa}
+</style>
+<em>FORGEVISION　 /　 MUJOCO　 ·　 SRTP</em>
+<h1>腕部相机加噪后，微孔还能被定位吗？</h1>
+<p>同一抓取位，三种接头各旋转 36 个角度。每个角度在每档噪声下重复 <span id="runs"></span> 次。成像参数为仿真假设，未经实机标定。</p>
+<section>
+<header><h2>不同噪声强度下的识别表现</h2><nav><button id="spatial">空间去噪</button><button id="raw">原算法</button></nav></header>
+<div style="overflow:auto"><table><thead><tr><th>噪声 / 深度 σ</th><th>微孔定位成功</th><th>微孔误放行</th><th>微孔无法判定</th><th>完好件误报凹陷</th><th>缺口正确拒收</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p><small>微孔定位要求判为小凹陷，框宽高均不超过 10 像素，且覆盖至少一个参考孔像素。无法判定包括对齐失败或观测不足，一律送复核。以下示例与上表使用相同判定方法。</small></p>
+</section>
+<section>
+<header><h2>同一视角的腕部画面</h2><nav><select id="kind" aria-label="样件"><option value="uncertain">微孔件</option><option value="good">完好件</option><option value="defect">明显缺口件</option></select>
+<select id="noise" aria-label="噪声强度"><option value="mild">轻度</option><option selected value="moderate">中度</option><option value="strong">强噪声</option></select></nav></header>
+<div class="grid">
+<figure><figcaption>理想成像</figcaption><canvas id="before" width="640" height="480"></canvas><span id="beforeLabel"></span></figure>
+<figure><figcaption id="afterTitle"></figcaption><canvas id="after" width="640" height="480"></canvas><span id="afterLabel"></span></figure>
+</div><small>0°，首个噪声种子 <span id="seed"></span>，局部放大 4 倍。橙框标出深度异常点的范围，显示时向外留白。算法读取深度图，彩色图供人观察。</small>
+</section>
+<footer>三份 STL 在不同姿态下重复测量，非独立实物样本。深度扰动包括随机误差、整帧偏移、量化、邻域混合和缺失值。强噪声时即使没有误报，也可能只因算法无法判定。详见同目录的 summary.csv 与 trials.csv。</footer>
+<script>
+const {summary,frames,seed}=__DATA__;
+const $=id=>document.getElementById(id);
+const names={ideal:'理想',mild:'轻度',moderate:'中度',strong:'强噪声'},sigmas=['0','0.18','0.40','0.80'];
+let filter='spatial';
+const total=r=>+r.pass + +r.review + +r.reject;
+$('runs').textContent=total(summary.find(r=>r.mode==='mild'))/36;
+$('seed').textContent=seed;
+function draw(id,mode){
+ const f=frames[$('kind').value+mode], r=f[mode==='ideal'?'raw':filter];
+ const image=new Image(),canvas=$(id);
+ canvas.dataset.current=mode+$('kind').value+filter;
+ const version=canvas.dataset.current;
+ image.onload=()=>{
+ if(canvas.dataset.current!==version)return;
+ const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(image,182,268,160,120,0,0,640,480);
+ if(r.bbox.length){
+ const [x,y,b,d]=r.bbox;
+ ctx.strokeStyle='#ffae34';ctx.lineWidth=4;ctx.strokeRect((x-182)*4-8,(y-268)*4-8,(b-x+1)*4+16,(d-y+1)*4+16);
+ }
+ };
+ image.src='data:image/png;base64,'+f.image;
+ const labels={small_recess:'小凹陷 · 复核',large_recess:'大凹陷 · 拒收',clear_face:'未见异常 · 放行'};
+ $(id+'Label').textContent=labels[r.reason]?labels[r.reason]+'　'+r.samples+' 个异常点':'无法可靠判定 · 复核';
+}
+function update(){
+ for(const f of ['raw','spatial']) $(f).className=filter===f?'active':'';
+ $('rows').innerHTML=Object.keys(names).map((mode,i)=>{
+ const find=k=>summary.find(r=>r.mode===mode&&r.mesh===k&&r.filter===(i?filter:'raw'));
+ const u=find('uncertain'),g=find('good'),d=find('defect'),n=total(u);
+ const pct=(100*u.localized/n).toFixed(1);
+ return '<tr class="'+(mode===$('noise').value?'selected':'')+'"><td>'+names[mode]+' / '+sigmas[i]+' mm</td><td>'+u.localized+'/'+n+'　'+pct+'%<i><b style="width:'+pct+'%"></b></i></td><td>'+u.pass+'/'+n+'</td><td>'+u.unreliable+'/'+n+'</td><td>'+(n-g.pass-g.unreliable)+'/'+n+'</td><td>'+d.reject+'/'+n+'</td></tr>';
+ }).join('');
+ $('afterTitle').textContent=names[$('noise').value]+' · '+$(filter).textContent;
+ draw('before','ideal');draw('after',$('noise').value);
+}
+for(const f of ['raw','spatial'])$(f).onclick=()=>{filter=f;update()};
+$('noise').onchange=$('kind').onchange=update;update();
+</script></html>

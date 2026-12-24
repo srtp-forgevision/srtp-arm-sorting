@@ -13,6 +13,7 @@ import mujoco as mj
 import numpy as np
 
 from panda_kinematics import arm_pose
+from sensor_noise import PROFILES, perturb
 from wrist_camera import WristCamera, camera_server, rgb_png
 from wrist_inspection import inspect_wrist
 
@@ -89,7 +90,16 @@ class Job:
 
 
 class Cell:
-    def __init__(self, seed=None, limit=None, manual=False, log=None):
+    def __init__(
+        self,
+        seed=None,
+        limit=None,
+        manual=False,
+        log=None,
+        imaging="ideal",
+        noise_seed=2026,
+        raw_noise=False,
+    ):
         self.m = m = mj.MjModel.from_xml_path(str(ROOT / "gland_cell.xml"))
         self.d = d = mj.MjData(m)
         # Stiffer position servo for the parallel jaws, retaining the motor force limits.
@@ -98,6 +108,9 @@ class Cell:
         m.actuator_biasprm[7, 2] *= 2.5
         self.dt = m.opt.timestep
         self.rng = np.random.default_rng(seed)
+        self.imaging = imaging
+        self.noise_seed = noise_seed
+        self.denoise = imaging != "ideal" and not raw_noise
         self.limit, self.manual, self.log = limit, manual, log
         self.camera = WristCamera(m)
         self.inspector = WristCamera(m, "inspection_rgb")
@@ -290,25 +303,36 @@ class Cell:
             self.event(job, "alarm", reason=msg, xyz=self.d.xpos[job.body].round(5).tolist())
             raise RuntimeError(f"{job.serial}: {msg} at {self.d.time:.3f}")
 
+    def capture_wrist(self):
+        # Preview refreshes must not consume the simulation or inspection RNG.
+        seed = self.noise_seed + round(self.d.time / self.dt)
+        return perturb(self.camera.capture(self.d), self.imaging, seed)
+
     def inspect_pick(self, job):
         """Latch the exact RGB-D exposure used for this indexed pick."""
         self.phase = "wrist inspection"
-        frame = self.camera.capture(self.d)
+        frame = self.capture_wrist()
         self.latest_frame = frame
         yaw = estimate(frame, PICK)
-        result = inspect_wrist(frame, PICK, yaw)
+        result = inspect_wrist(frame, PICK, yaw, denoise=self.denoise)
         self.routes[result.route] += 1
         job.image = rgb_png(frame.rgb)
         job.version += 1
-        record = dict(serial=job.serial, version=job.version, t=frame.timestamp, **asdict(result))
+        measurement = {
+            **asdict(result),
+            "imaging": self.imaging,
+            "denoise": self.denoise,
+            "noise_seed": self.noise_seed + round(frame.timestamp / self.dt),
+        }
+        record = dict(serial=job.serial, version=job.version, t=frame.timestamp, **measurement)
         self.last_check = (record, job.image)
-        self.event(job, "wrist", **asdict(result))
+        self.event(job, "wrist", **measurement)
         return result.route, yaw
 
     def transfer(self, job, src, dst, tray=False, yaw=None):
         d = self.d
         if yaw is None:
-            self.latest_frame = self.camera.capture(d)
+            self.latest_frame = self.capture_wrist()
             yaw = estimate(self.latest_frame, src)
         pos = d.xpos[job.body].copy()
         self.require(
@@ -422,6 +446,8 @@ class Cell:
             return "application/json", json.dumps(
                 {
                     "manual": self.manual,
+                    "imaging": self.imaging,
+                    "denoise": self.denoise,
                     "decision": self.last_check[0] if self.last_check else None,
                     "phase": self.phase,
                     "fed": self.fed,
@@ -526,7 +552,7 @@ def interactive(cell, args):
         start = time.perf_counter()
         for tick, _ in enumerate(cell.run()):
             if tick % 80 == 0:
-                cell.latest_frame = cell.camera.capture(cell.d)
+                cell.latest_frame = cell.capture_wrist()
             if tick % 10 == 0:
                 if not window.is_running():
                     break
@@ -540,6 +566,16 @@ def main():
     modes.add_argument("--manual", action="store_true", help="open operator review page")
     modes.add_argument("--check", type=int, nargs="?", const=4, metavar="N")
     parser.add_argument("--seed", type=int)
+    parser.add_argument(
+        "--imaging",
+        choices=PROFILES,
+        default="ideal",
+        help="Wrist RGB-D noise profile (simulated, uncalibrated)",
+    )
+    parser.add_argument("--noise-seed", type=int, default=2026)
+    parser.add_argument(
+        "--raw-noise", action="store_true", help="Use baseline detector on perturbed frames"
+    )
     parser.add_argument("--speed", type=float, default=1.0)
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument(
@@ -548,6 +584,8 @@ def main():
     args = parser.parse_args()
     if args.check is not None and args.check < 1 or args.speed <= 0 or not 0 <= args.port <= 65535:
         parser.error("Invalid check count, speed or port")
+    if args.noise_seed < 0:
+        parser.error("Noise seed must be nonnegative")
     if args.preview and not args.check:
         parser.error("--preview requires --check")
     out = ROOT / "outputs"
@@ -555,7 +593,15 @@ def main():
     log = out / "logs" / datetime.now().strftime("gland_%Y%m%d_%H%M%S_%f.jsonl")
     print(f"Log: {log}", flush=True)
     with log.open("w", encoding="utf8") as stream:
-        cell = Cell(args.seed, args.check, args.manual, stream)
+        cell = Cell(
+            args.seed,
+            args.check,
+            args.manual,
+            stream,
+            args.imaging,
+            args.noise_seed,
+            args.raw_noise,
+        )
         try:
             if args.check:
                 for tick, _ in enumerate(cell.run()):

@@ -14,6 +14,7 @@ button+button{background:#bd343c}strong{color:#ffc168}#jobs{display:grid;gap:10p
 summary{cursor:pointer;color:#9cc7e1}details img{max-width:420px;margin-top:12px}
 </style>
 <header><h2>ForgeVision　腕部检测与分拣</h2><strong id="mode"></strong></header>
+<small id="imaging"></small>
 <p id="counts">连接仿真中…</p>
 <section>
 <figure><figcaption>腕部相机 · 实时画面 <a href="/frame.npz">下载当前 RGB-D</a></figcaption>
@@ -43,7 +44,7 @@ async function showDecision(){
  }
  el('caption').textContent='抓取前 · 腕部局部放大 4×　#'+d.serial+'　v'+d.version;
  el('result').style.borderColor=color;
- el('result').textContent='#'+d.serial+'　'+label+'　｜　'+reason[d.reason]+'　·　异常点 '+d.samples+' px　·　估计投影面积 '+d.area_mm2.toFixed(2)+' mm²';
+ el('result').textContent='#'+d.serial+'　'+label+'　｜　'+reason[d.reason]+(['coverage','alignment','out_of_view'].includes(d.reason)?'（无法定位缺陷）':'　·　异常点 '+d.samples+' px　·　估计投影面积 '+d.area_mm2.toFixed(2)+' mm²');
  shown=d.serial;
 }
 function live(){
@@ -55,6 +56,8 @@ live();
 async function refresh(){
  try{
  const data=await (await fetch('/review.json')).json();
+ const profile={ideal:'理想成像',mild:'轻度噪声',moderate:'中度噪声',strong:'强噪声'};
+ el('imaging').textContent='腕部 RGB-D　·　'+profile[data.imaging]+(data.imaging==='ideal'?'':(data.denoise?'　·　空间去噪':'　·　原始判定')+'　·　模拟参数，未经实机标定');
  el('counts').textContent='上料 '+data.fed+'　已入箱 '+data.sorted+'　缓存 '+data.jobs.length+' / 8　工序 '+data.phase;
  el('mode').textContent=data.manual?'人工复核模式':'自动演示 · 待复核件回流后隔离至红箱';
  el('history').textContent='最近入箱　'+data.history.map(([n,r])=>'#'+n+' '+(r==='pass'?'绿箱':'红箱')).join('　');

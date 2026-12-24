@@ -14,7 +14,7 @@ class Inspection:
     bbox: tuple[int, ...] = ()
 
 
-def inspect_wrist(frame, station, yaw, belt_z=0.130):
+def inspect_wrist(frame, station, yaw, belt_z=0.130, *, denoise=False):
     """Use only camera measurements + calibration, never part ID or simulator mesh."""
     # Express the point cloud in the part's axial and transverse directions (mm).
     rot = frame.T_world_optical[:3, :3]
@@ -48,7 +48,18 @@ def inspect_wrist(frame, station, yaw, belt_z=0.130):
     score, region = max(sides, key=lambda pair: pair[0])
     if score < 0.66 or abs(sides[0][0] - sides[1][0]) < 0.16:
         return Inspection("review", "alignment", 0.0, int(region.sum()))
+    if denoise:
+        # Remove shared bias and suppress isolated excursions. The smallest
+        # visible pit can occupy just two pixels in the clean depth map.
+        residual -= np.median(residual[region])
     deep = region & (residual > 1.0)
+    if denoise and deep.any():
+        strong = region & (residual > 2.0)
+        image = np.zeros(frame.depth_m.shape, dtype=np.uint8)
+        image[y[deep], x[deep]] = 1
+        pad = np.pad(image, 1)
+        count = sum(pad[y + i, x + j] for i in range(3) for j in range(3))
+        deep &= (count >= 3) | (strong & (count >= 2))
     area = round(float(np.sum((1000 * z[deep] / K[0, 0]) ** 2)), 2)
     n = int(deep.sum())
     rect = ()
