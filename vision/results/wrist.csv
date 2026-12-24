@@ -1,0 +1,109 @@
+mesh,yaw_deg,expected,predicted,reason,area_mm2,pixels,bbox_xyxy
+uncertain,0,review,review,small_recess,1.23,4,"(240, 323, 241, 324)"
+uncertain,10,review,review,small_recess,1.23,4,"(239, 326, 240, 328)"
+uncertain,20,review,review,small_recess,1.52,5,"(238, 330, 239, 332)"
+uncertain,30,review,review,small_recess,1.23,4,"(239, 334, 240, 335)"
+uncertain,40,review,review,small_recess,1.23,4,"(240, 337, 241, 339)"
+uncertain,50,review,review,small_recess,1.22,4,"(241, 341, 242, 342)"
+uncertain,60,review,review,small_recess,1.22,4,"(243, 344, 244, 345)"
+uncertain,70,review,review,small_recess,1.22,4,"(246, 347, 247, 348)"
+uncertain,80,review,review,small_recess,1.22,4,"(249, 349, 250, 350)"
+uncertain,90,review,review,small_recess,1.22,4,"(252, 350, 253, 351)"
+uncertain,100,review,review,small_recess,0.92,3,"(256, 351, 257, 352)"
+uncertain,110,review,review,small_recess,1.22,4,"(260, 352, 261, 353)"
+uncertain,120,review,review,small_recess,0.92,3,"(263, 351, 264, 352)"
+uncertain,130,review,review,small_recess,0.92,3,"(267, 350, 268, 351)"
+uncertain,140,review,review,small_recess,0.92,3,"(270, 349, 271, 350)"
+uncertain,150,review,review,small_recess,0.91,3,"(273, 347, 274, 348)"
+uncertain,160,review,review,small_recess,1.22,4,"(276, 344, 277, 345)"
+uncertain,170,review,review,small_recess,1.23,4,"(278, 341, 279, 342)"
+uncertain,180,review,review,small_recess,0.62,2,"(280, 338, 281, 338)"
+uncertain,190,review,review,small_recess,1.24,4,"(281, 334, 282, 335)"
+uncertain,200,review,review,small_recess,1.24,4,"(281, 330, 282, 331)"
+uncertain,210,review,review,small_recess,1.22,4,"(280, 327, 282, 328)"
+uncertain,220,review,review,small_recess,1.24,4,"(280, 323, 281, 324)"
+uncertain,230,review,review,small_recess,0.92,3,"(278, 320, 279, 321)"
+uncertain,240,review,review,small_recess,1.23,4,"(276, 317, 277, 318)"
+uncertain,250,review,review,small_recess,1.85,6,"(273, 314, 275, 315)"
+uncertain,260,review,review,small_recess,1.54,5,"(270, 312, 272, 313)"
+uncertain,270,review,review,small_recess,1.25,4,"(267, 310, 268, 311)"
+uncertain,280,review,review,small_recess,1.54,5,"(263, 309, 265, 310)"
+uncertain,290,review,review,small_recess,1.54,5,"(259, 309, 261, 310)"
+uncertain,300,review,review,small_recess,1.25,4,"(256, 309, 257, 310)"
+uncertain,310,review,review,small_recess,1.54,5,"(252, 310, 254, 311)"
+uncertain,320,review,review,small_recess,1.23,4,"(249, 312, 250, 313)"
+uncertain,330,review,review,small_recess,1.23,4,"(246, 314, 247, 315)"
+uncertain,340,review,review,small_recess,1.23,4,"(243, 316, 244, 318)"
+uncertain,350,review,review,small_recess,1.53,5,"(241, 319, 242, 321)"
+good,0,pass,pass,clear_face,0.0,0,()
+good,10,pass,pass,clear_face,0.0,0,()
+good,20,pass,pass,clear_face,0.0,0,()
+good,30,pass,pass,clear_face,0.0,0,()
+good,40,pass,pass,clear_face,0.0,0,()
+good,50,pass,pass,clear_face,0.0,0,()
+good,60,pass,pass,clear_face,0.0,0,()
+good,70,pass,pass,clear_face,0.0,0,()
+good,80,pass,pass,clear_face,0.0,0,()
+good,90,pass,pass,clear_face,0.0,0,()
+good,100,pass,pass,clear_face,0.0,0,()
+good,110,pass,pass,clear_face,0.0,0,()
+good,120,pass,pass,clear_face,0.0,0,()
+good,130,pass,pass,clear_face,0.0,0,()
+good,140,pass,pass,clear_face,0.0,0,()
+good,150,pass,pass,clear_face,0.0,0,()
+good,160,pass,pass,clear_face,0.0,0,()
+good,170,pass,pass,clear_face,0.0,0,()
+good,180,pass,pass,clear_face,0.0,0,()
+good,190,pass,pass,clear_face,0.0,0,()
+good,200,pass,pass,clear_face,0.0,0,()
+good,210,pass,pass,clear_face,0.0,0,()
+good,220,pass,pass,clear_face,0.0,0,()
+good,230,pass,pass,clear_face,0.0,0,()
+good,240,pass,pass,clear_face,0.0,0,()
+good,250,pass,pass,clear_face,0.0,0,()
+good,260,pass,pass,clear_face,0.0,0,()
+good,270,pass,pass,clear_face,0.0,0,()
+good,280,pass,pass,clear_face,0.0,0,()
+good,290,pass,pass,clear_face,0.0,0,()
+good,300,pass,pass,clear_face,0.0,0,()
+good,310,pass,pass,clear_face,0.0,0,()
+good,320,pass,pass,clear_face,0.0,0,()
+good,330,pass,pass,clear_face,0.0,0,()
+good,340,pass,pass,clear_face,0.0,0,()
+good,350,pass,pass,clear_face,0.0,0,()
+defect,0,reject,reject,large_recess,35.63,112,"(230, 339, 239, 350)"
+defect,10,reject,reject,large_recess,33.4,105,"(233, 343, 243, 355)"
+defect,20,reject,reject,large_recess,33.08,104,"(236, 346, 247, 359)"
+defect,30,reject,reject,large_recess,34.38,108,"(239, 349, 252, 362)"
+defect,40,reject,reject,large_recess,34.68,109,"(243, 351, 258, 365)"
+defect,50,reject,reject,large_recess,35.64,112,"(248, 353, 264, 366)"
+defect,60,reject,reject,large_recess,36.59,115,"(253, 354, 269, 366)"
+defect,70,reject,reject,large_recess,37.83,119,"(257, 355, 274, 365)"
+defect,80,reject,reject,large_recess,39.38,124,"(262, 354, 279, 363)"
+defect,90,reject,reject,large_recess,47.29,149,"(268, 351, 284, 362)"
+defect,100,reject,reject,large_recess,45.99,145,"(272, 347, 289, 360)"
+defect,110,reject,reject,large_recess,48.5,153,"(275, 342, 293, 357)"
+defect,120,reject,reject,large_recess,51.33,162,"(278, 337, 296, 355)"
+defect,130,reject,reject,large_recess,53.91,170,"(281, 331, 299, 350)"
+defect,140,reject,reject,large_recess,56.16,177,"(282, 326, 300, 346)"
+defect,150,reject,reject,large_recess,58.31,184,"(284, 320, 300, 340)"
+defect,160,reject,reject,large_recess,60.22,190,"(284, 315, 299, 334)"
+defect,170,reject,reject,large_recess,60.88,192,"(284, 311, 297, 328)"
+defect,180,reject,reject,large_recess,62.43,197,"(283, 306, 293, 323)"
+defect,190,reject,reject,large_recess,61.5,194,"(279, 301, 291, 319)"
+defect,200,reject,reject,large_recess,62.11,196,"(274, 297, 289, 316)"
+defect,210,reject,reject,large_recess,61.49,194,"(269, 294, 285, 313)"
+defect,220,reject,reject,large_recess,60.57,191,"(264, 291, 281, 310)"
+defect,230,reject,reject,large_recess,59.67,188,"(259, 290, 276, 308)"
+defect,240,reject,reject,large_recess,57.45,181,"(253, 290, 271, 307)"
+defect,250,reject,reject,large_recess,54.91,173,"(248, 291, 264, 307)"
+defect,260,reject,reject,large_recess,51.74,163,"(244, 293, 258, 307)"
+defect,270,reject,reject,large_recess,47.94,151,"(240, 297, 252, 308)"
+defect,280,reject,reject,large_recess,46.69,147,"(235, 299, 248, 311)"
+defect,290,reject,reject,large_recess,44.48,140,"(231, 302, 245, 316)"
+defect,300,reject,reject,large_recess,42.28,133,"(227, 306, 242, 321)"
+defect,310,reject,reject,large_recess,39.75,125,"(225, 311, 240, 325)"
+defect,320,reject,reject,large_recess,38.18,120,"(224, 317, 238, 331)"
+defect,330,reject,reject,large_recess,36.27,114,"(224, 322, 237, 336)"
+defect,340,reject,reject,large_recess,35.63,112,"(225, 328, 236, 341)"
+defect,350,reject,reject,large_recess,34.36,108,"(227, 333, 237, 346)"

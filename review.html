@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ForgeVision · 腕部检测</title>
+<style>
+*{box-sizing:border-box}body{max-width:1160px;margin:auto;background:#0b141f;color:#eef6fd;font:16px/1.5 "Microsoft YaHei",system-ui;padding:30px 4%}
+header,section,article{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between}figure,article{background:#142536;padding:15px;margin:0;border-radius:10px;border:1px solid #233d54}
+figure{flex:1;min-width:min(100%,340px)}img,canvas{width:100%;display:block;border-radius:5px;aspect-ratio:4/3;background:#0c1722}
+article img{max-width:340px}h2,figcaption{margin:0 0 12px}p,small,a{color:#adc2d3}a{float:right}
+button{padding:12px 22px;border:0;border-radius:5px;color:white;font-weight:bold;background:#00815b;cursor:pointer}
+button+button{background:#bd343c}strong{color:#ffc168}#jobs{display:grid;gap:10px}#counts{font-variant-numeric:tabular-nums}
+#result{margin:16px 0 24px;padding:13px 16px;background:#162638;border-left:5px solid #7ea3c1}
+summary{cursor:pointer;color:#9cc7e1}details img{max-width:420px;margin-top:12px}
+</style>
+<header><h2>ForgeVision　腕部检测与分拣</h2><strong id="mode"></strong></header>
+<p id="counts">连接仿真中…</p>
+<section>
+<figure><figcaption>腕部相机 · 实时画面 <a href="/frame.npz">下载当前 RGB-D</a></figcaption>
+<img id="live" alt="等待腕部画面"></figure>
+<figure><figcaption id="caption">抓取前检测 · 等待到位</figcaption>
+<canvas width="640" height="480" id="crop"></canvas></figure>
+</section>
+<div id="result">主线接头到达抓取位后，显示该件的腕部检测结果。</div>
+<h3>人工复核队列</h3><div id="jobs"></div>
+<p id="history"></p><small>复核使用抓取前的腕部原图。固定相机仅记录上料画面。</small>
+<details><summary>固定相机 · 最近上料</summary><img id="fixed" alt="等待上料"></details>
+<script>
+const el=id=>document.getElementById(id);
+const reason={large_recess:'明显凹陷',small_recess:'细微凹陷',clear_face:'未见明显凹陷',coverage:'可见面不足',alignment:'对齐不可靠',out_of_view:'超出视野'};
+const routes={pass:['合格','#51d9a2'],review:['待复核','#ffd065'],reject:['不合格','#ff7979']};
+let last='',shown=0;
+async function showDecision(){
+ const d=await (await fetch('/decision.json')).json();
+ const img=new Image(); img.src='data:image/png;base64,'+d.image; await img.decode();
+ const ctx=el('crop').getContext('2d');
+ const [label,color]=routes[d.route];
+ ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(img,182,268,160,120,0,0,640,480);
+ if(d.bbox.length){
+    const [l,t,r,b]=d.bbox;ctx.strokeStyle=color;ctx.lineWidth=4;
+    ctx.strokeRect((l-182)*4-10,(t-268)*4-10,(r-l+1)*4+20,(b-t+1)*4+20);
+ }
+ el('caption').textContent='抓取前 · 腕部局部放大 4×　#'+d.serial+'　v'+d.version;
+ el('result').style.borderColor=color;
+ el('result').textContent='#'+d.serial+'　'+label+'　｜　'+reason[d.reason]+'　·　异常点 '+d.samples+' px　·　估计投影面积 '+d.area_mm2.toFixed(2)+' mm²';
+ shown=d.serial;
+}
+function live(){
+ el('live').src='/rgb.png?t='+Date.now();
+}
+el('live').onload=()=>setTimeout(live,125);
+el('live').onerror=()=>setTimeout(live,500);
+live();
+async function refresh(){
+ try{
+ const data=await (await fetch('/review.json')).json();
+ el('counts').textContent='上料 '+data.fed+'　已入箱 '+data.sorted+'　缓存 '+data.jobs.length+' / 8　工序 '+data.phase;
+ el('mode').textContent=data.manual?'人工复核模式':'自动演示 · 待复核件回流后隔离至红箱';
+ el('history').textContent='最近入箱　'+data.history.map(([n,r])=>'#'+n+' '+(r==='pass'?'绿箱':'红箱')).join('　');
+ if(data.decision && data.decision.serial!==shown)await showDecision();
+ if(document.querySelector('details').open && el('fixed').complete)el('fixed').src='/inspection.png?t='+Date.now();
+ const key=JSON.stringify([data.jobs,data.manual]);
+ if(last!==key){
+ last=key;
+ el('jobs').innerHTML=data.jobs.map(([slot,n,v,result])=>{
+ const code=[slot,n,v].join('/');
+ return '<article><img src="/photo/'+code+'"><div>格位 '+slot+'　零件 #'+n+'　图像 v'+v+'<p>'+
+ (result?(data.manual?(result==='pass'?'已判合格':'已判不合格'):'等待隔离'):data.manual?
+ '<button onclick="review(\''+code+'/pass\')">合格</button> <button onclick="review(\''+code+'/reject\')">不合格</button>':'等待模拟复核')+'</p></div></article>';
+ }).join('')||'暂无待复核零件';
+ }
+ }catch{el('counts').textContent='等待仿真连接…'}
+ setTimeout(refresh,400);
+}
+async function review(code){
+ const response=await fetch('/review/'+code,{method:'POST',headers:{'X-Review':'1'}});
+ if(!response.ok)alert('复核记录已变化，请核对格位与版本');
+}
+refresh();
+</script></html>

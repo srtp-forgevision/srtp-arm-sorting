@@ -9,7 +9,7 @@ if not exist ".venv\Scripts\python.exe" (
 if /i "%~1"=="--video" (
     ".venv\Scripts\python.exe" -u pick_place.py %*
 ) else (
-    ".venv\Scripts\python.exe" -u sorting_cell.py %*
+    ".venv\Scripts\python.exe" -u gland_cell.py %*
 )
 set "demo_exit=%errorlevel%"
 popd

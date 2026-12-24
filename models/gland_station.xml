@@ -1,0 +1,153 @@
+<mujocoinclude>
+  <body name="bench" childclass="trim">
+    <geom class="solid" pos="0 .08 -.052" size=".82 .75 .022" material="al"/>
+    <geom pos="0 .08 -.029" size=".812 .742 .002" rgba=".53 .6 .64 1" material=""/>
+    <geom type="cylinder" pos="0 0 -.015" size=".159 .015" material="slate"/>
+    <replicate count="8" euler="0 0 .785398">
+      <geom type="cylinder" pos=".138 0 .002" size=".006 .004"/>
+    </replicate>
+    <replicate count="2" offset="0 1.448 0">
+      <geom pos="0 -.644 -.093" size=".817 .024 .031"/>
+      <replicate count="3" offset="0 0 .018">
+        <geom pos="0 -.644 -.111" size=".818 .025 .002" material="groove"/>
+      </replicate>
+      <geom pos="0 -.644 -.45" size=".79 .017 .018"/>
+      <replicate count="3" offset=".79 0 0">
+        <geom pos="-.79 -.644 -.345" size=".023 .023 .235"/>
+        <replicate count="2" offset=".019 0 0">
+          <geom pos="-.7995 -.644 -.345" size=".002 .024 .235" material="groove"/>
+        </replicate>
+        <geom type="cylinder" pos="-.79 -.644 -.582" size=".012 .022"/>
+        <geom type="cylinder" pos="-.79 -.644 -.609" size=".037 .011" material="slate"/>
+      </replicate>
+    </replicate>
+    <replicate count="2" offset="1.58 0 0">
+      <geom pos="-.79 .08 -.45" size=".017 .72 .018"/>
+      <geom pos="-.79 .08 -.093" size=".023 .72 .026"/>
+    </replicate>
+    <geom pos=".38 .08 -.292" size=".265 .32 .208" material="groove"/>
+    <geom pos=".38 -.246 -.292" size=".258 .006 .201"/>
+    <geom pos=".586 -.26 -.25" size=".009 .009 .058" material="slate"/>
+    <replicate count="8" offset="0 0 .011">
+      <geom pos=".239 -.254 -.435" size=".068 .003 .002" material="groove"/>
+    </replicate>
+  </body>
+  <body name="feed_frame" childclass="trim">
+    <replicate count="2" offset="0 .223 0">
+      <geom pos="0 -.6015 .071" size=".793 .011 .057"/>
+      <geom pos="0 -.6015 .078" size=".793 .012 .026" material="slate"/>
+      <geom pos="0 -.6015 .099" size=".793 .013 .003" material="belt"/>
+      <replicate count="12" offset=".136 0 0">
+        <geom type="cylinder" pos="-.748 -.6015 .074" quat="1 1 0 0" size=".005 .014"/>
+      </replicate>
+      <replicate count="4" offset=".48 0 0">
+        <geom pos="-.72 -.6015 .003" size=".024 .017 .03" material="groove"/>
+      </replicate>
+    </replicate>
+    <replicate count="2" offset="1.548 0 0">
+      <geom type="cylinder" pos="-.774 -.49 .073" quat="1 1 0 0" size=".056 .104" material="belt"/>
+      <geom type="cylinder" pos="-.774 -.49 .073" quat="1 1 0 0" size=".024 .13" material="groove"/>
+    </replicate>
+    <geom pos=".79 -.622 .07" size=".054 .046 .053" material="slate"/>
+    <geom type="cylinder" pos=".854 -.53 .07" quat="1 1 0 0" size=".052 .1" material="groove"/>
+    <replicate count="10" offset="0 .014 0">
+      <geom type="cylinder" pos=".854 -.59 .07" quat="1 1 0 0" size=".056 .002" material="slate"/>
+    </replicate>
+    <geom pos=".081 -.49 .153" size=".006 .077 .023" material="gold"/>
+    <geom pos=".081 -.49 .149" size=".007 .078 .012" material="slate"/>
+    <geom pos="0 -.605 .145" size=".014 .014 .018" material="slate"/>
+    <site name="eye" pos="0 -.588 .145" zaxis="0 1 0" size=".001" rgba="0 0 0 0"/>
+  </body>
+  <body name="inspection" pos="-.57 -.49 0" childclass="trim">
+    <replicate count="2" offset="0 .278 0">
+      <geom class="solid" pos="0 -.139 .204" size=".016 .014 .23" material="al"/>
+      <geom pos="0 -.139 .204" size=".003 .015 .23" material="groove"/>
+      <geom pos="0 -.139 -.014" size=".036 .03 .012" material="slate"/>
+      <geom pos="0 -.139 .414" size=".018 .016 .02" material="groove"/>
+    </replicate>
+    <geom class="solid" pos="0 0 .435" size=".017 .154 .014" material="al"/>
+    <geom class="solid" pos="0 0 .398" size=".033 .031 .028"/>
+    <geom type="cylinder" pos="0 0 .36" size=".023 .014" material="groove"/>
+    <geom type="cylinder" pos="0 0 .342" size=".053 .008" material="slate"/>
+    <geom type="cylinder" pos="0 0 .332" size=".049 .003" material="led"/>
+    <geom type="cylinder" pos="0 0 .327" size=".024 .004" material="slate"/>
+    <camera name="inspection_rgb" pos="0 0 .32" fovy="32"/>
+  </body>
+  <!-- The semicircles share the controller's 0.14 m radius and ±0.50 m centres. -->
+  <body name="loop" childclass="trim" pos="0 .55 0">
+    <replicate count="2" euler="0 0 3.14159265">
+      <geom pos="0 -.14 .054" size=".5 .073 .041" material="groove"/>
+      <geom pos="0 -.14 .097" size=".5 .058 .004" material="slate"/>
+      <replicate count="2" offset="0 .131 0">
+        <geom pos="0 -.2055 .094" size=".50 .007 .007"/>
+        <geom pos="0 -.2055 .068" size=".5 .009 .003" material="blue"/>
+      </replicate>
+      <replicate count="5" offset=".25 0 0">
+        <geom pos="-.5 -.14 -.006" size=".028 .055 .021"/>
+      </replicate>
+      <frame pos=".5 0 0">
+        <replicate count="32" euler="0 0 .09817477">
+          <frame euler="0 0 .04908739">
+            <geom pos="0 -.14 .054" size=".01055 .073 .041" material="groove"/>
+            <geom pos="0 -.14 .097" size=".00985 .058 .004" material="slate"/>
+            <geom pos="0 -.2055 .094" size=".01055 .007 .007"/>
+            <geom pos="0 -.0745 .094" size=".0041 .007 .007"/>
+            <geom pos="0 -.2055 .068" size=".01055 .009 .003" material="blue"/>
+          </frame>
+        </replicate>
+      </frame>
+    </replicate>
+  </body>
+  <body name="reject_bin" pos="-.466 -.16 0" childclass="solid">
+    <geom name="reject_floor" pos="0 0 .01" size=".126 .119 .012" material="reject"/>
+    <replicate count="2" offset=".242 0 0">
+      <geom pos="-.121 0 .098" size=".005 .119 .088" material="reject"/>
+      <geom pos="-.121 0 .182" size=".012 .127 .006" material="reject"/>
+    </replicate>
+    <replicate count="2" offset="0 .228 0">
+      <geom pos="0 -.114 .098" size=".119 .005 .088" material="reject"/>
+      <geom pos="0 -.114 .182" size=".119 .012 .006" material="reject"/>
+    </replicate>
+    <geom pos="0 -.120 .114" size=".066 .002 .031" material="nylon"/>
+    <geom pos="0 -.123 .114" size=".029 .002 .005" euler="0 -.7 0" material="reject"/>
+    <geom pos="0 -.123 .114" size=".029 .002 .005" euler="0 .7 0" material="reject"/>
+  </body>
+  <body name="pass_bin" pos=".49 -.046 0" childclass="solid">
+    <geom name="pass_floor" pos="0 0 .01" size=".126 .119 .012" material="pass"/>
+    <replicate count="2" offset=".242 0 0">
+      <geom pos="-.121 0 .098" size=".005 .119 .088" material="pass"/>
+      <geom pos="-.121 0 .182" size=".012 .127 .006" material="pass"/>
+    </replicate>
+    <replicate count="2" offset="0 .228 0">
+      <geom pos="0 -.114 .098" size=".119 .005 .088" material="pass"/>
+      <geom pos="0 -.114 .182" size=".119 .012 .006" material="pass"/>
+    </replicate>
+    <geom pos="0 -.120 .114" size=".066 .002 .031" material="nylon"/>
+    <geom pos="0 -.123 .114" size=".029 .002 .005" euler="0 -.7 0" material="pass"/>
+    <geom pos="-.030 -.123 .106" size=".015 .002 .005" euler="0 .7 0" material="pass"/>
+  </body>
+  <body name="tower" pos=".781 .73 0" childclass="trim">
+    <geom type="cylinder" size=".036 .022" material="slate"/>
+    <geom type="cylinder" pos="0 0 .168" size=".01 .155"/>
+    <geom type="cylinder" pos="0 0 .349" size=".031 .082" material="slate"/>
+    <geom name="lamp_ok" type="cylinder" pos="0 0 .30" size=".032 .022" material="pass"/>
+    <geom name="lamp_wait" type="cylinder" pos="0 0 .35" size=".032 .022" material="gold"/>
+    <geom name="lamp_error" type="cylinder" pos="0 0 .40" size=".032 .022" material="reject"/>
+  </body>
+  <body name="terminal" pos="-.69 .69 0" childclass="trim">
+    <geom type="cylinder" pos="0 0 .18" size=".017 .207"/>
+    <geom pos="0 0 .005" size=".064 .05 .019" material="slate"/>
+    <frame pos="0 0 .40" euler="-.55 0 0">
+      <geom class="solid" size=".155 .016 .107"/>
+      <geom pos="0 -.018 0" size=".142 .003 .093" material="groove"/>
+      <geom pos="0 -.022 .071" size=".14 .002 .014" material="blue"/>
+      <geom pos="-.05 -.023 -.012" size=".078 .002 .056" material="slate"/>
+      <geom pos="-.05 -.027 -.012" size=".041 .003 .026" material="nylon"/>
+      <replicate count="3" offset=".021 0 0">
+        <geom pos="-.081 -.03 -.012" size=".003 .002 .027" material="groove"/>
+      </replicate>
+      <geom pos=".085 -.023 .018" size=".044 .002 .021" material="pass"/>
+      <geom pos=".085 -.023 -.04" size=".044 .002 .021" material="reject"/>
+    </frame>
+  </body>
+</mujocoinclude>

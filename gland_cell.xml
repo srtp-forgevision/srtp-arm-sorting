@@ -1,0 +1,61 @@
+<mujoco model="ForgeVision | Gland inspection">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep=".002" integrator="implicitfast" cone="elliptic" impratio="5"/>
+  <statistic center="0 .08 0" extent="2.4"/>
+  <visual>
+    <global azimuth="115" elevation="-38" offwidth="1920" offheight="1440"/>
+    <quality shadowsize="4096" numslices="40"/>
+    <headlight ambient=".46 .46 .48" diffuse=".38 .38 .38" specular=".12 .12 .12"/>
+    <map znear=".008" zfar="8" shadowscale="1.3"/>
+  </visual>
+  <default>
+    <default class="trim"><geom type="box" contype="0" conaffinity="0" material="al"/></default>
+    <default class="solid"><geom type="box" material="slate"/></default>
+    <default class="sample"><geom type="mesh" material="nylon" group="2" contype="0" conaffinity="0" mass="0"/></default>
+  </default>
+  <asset>
+    <model name="robot" file="models/franka_emika_panda/panda_wrist.xml"/>
+    <model name="carrier" file="models/carrier.xml"/>
+    <mesh name="good" file="models/cable_gland/good.stl"/>
+    <mesh name="defect" file="models/cable_gland/defect.stl"/>
+    <mesh name="uncertain" file="models/cable_gland/uncertain.stl"/>
+    <texture name="tile" type="2d" builtin="checker" rgb1=".62 .67 .70" rgb2=".60 .65 .68" mark="edge" markrgb=".52 .57 .60" width="512" height="512"/>
+    <material name="floor" texture="tile" texrepeat="1 1" texuniform="true"/>
+    <material name="al" rgba=".60 .68 .73 1" specular=".48" shininess=".62"/>
+    <material name="slate" rgba=".075 .117 .16 1"/>
+    <material name="groove" rgba=".24 .32 .38 1"/>
+    <material name="belt" rgba=".018 .265 .224 1" specular=".14"/>
+    <material name="blue" rgba=".03 .37 .86 1"/>
+    <material name="gold" rgba="1 .42 .034 1"/>
+    <material name="nylon" rgba=".68 .67 .62 1" specular=".14"/>
+    <material name="pass" rgba=".025 .54 .29 1"/>
+    <material name="reject" rgba=".79 .06 .065 1"/>
+    <material name="led" rgba=".78 .95 1 1" emission=".65"/>
+  </asset>
+  <worldbody>
+    <light pos=".7 -.9 2.6" dir="-.28 .36 -1" diffuse=".58 .56 .52" directional="true"/>
+    <light pos="-1 1 2" dir=".3 -.3 -1" diffuse=".28 .29 .31" castshadow="false"/>
+    <geom type="plane" size="0 0 .05" pos="0 0 -.62" material="floor"/>
+    <include file="models/gland_station.xml"/>
+    <attach model="robot" body="link0" prefix="panda_"/>
+    <!-- Contact surface travels at belt velocity. Its local origin is recentered each tick. -->
+    <body name="belt" pos="0 -.49 .118">
+      <joint name="drive" type="slide" axis="1 0 0"/>
+      <geom name="rubber" type="box" size=".79 .10 .012" mass="50" material="belt" friction="1.2 .003 .0001"/>
+    </body>
+    <replicate count="8" offset=".18 0 0">
+      <frame pos="-.63 .41 0"><attach model="carrier" body="tray" prefix="loop_"/></frame>
+    </replicate>
+    <!-- Pooled free bodies. STL origins refer to the lowest vertex. -->
+    <replicate count="16" offset=".07 0 0">
+      <body name="part" pos="-.6 1.4 -.619">
+        <freejoint name="free"/>
+        <geom name="shell" type="box" pos="0 0 .01732" size=".0206 .015 .01732" mass=".022"
+              rgba="0 0 0 0" friction="1.25 .01 .001" condim="4" solref=".005 1"/>
+        <geom name="good" class="sample" mesh="good"/>
+        <geom name="defect" class="sample" mesh="defect" rgba="1 1 1 0"/>
+        <geom name="uncertain" class="sample" mesh="uncertain" rgba="1 1 1 0"/>
+      </body>
+    </replicate>
+  </worldbody>
+</mujoco>

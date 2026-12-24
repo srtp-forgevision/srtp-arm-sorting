@@ -89,11 +89,11 @@ class CameraFrame:
 class WristCamera:
     """Offscreen MuJoCo RGB-D renderer bound to the wrist RGB camera."""
 
-    def __init__(self, model):
+    def __init__(self, model, name=CAMERA):
         self.renderer = mujoco.Renderer(model, height=HEIGHT, width=WIDTH)
         self.options = mujoco.MjvOption()
         self.options.flags[mujoco.mjtVisFlag.mjVIS_RANGEFINDER] = 0
-        self.index = model.camera(CAMERA).id
+        self.index = model.camera(name).id
         focal = HEIGHT / (2 * math.tan(math.radians(model.cam_fovy[self.index]) / 2))
         self.K = np.array([[focal, 0, (WIDTH - 1) / 2], [0, focal, (HEIGHT - 1) / 2], [0, 0, 1]])
 
@@ -131,10 +131,23 @@ def rgb_png(rgb):
 def camera_server(cell, port):
     """Serve live RGB preview, /rgb.png, /frame.npz, and /status.json over localhost HTTP."""
     class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            if (not getattr(cell,"manual",False) or self.headers.get("X-Review") != "1"
+                    or self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}"
+                    or self.headers.get("Origin") != f"http://127.0.0.1:{self.server.server_port}"):
+                return self.send_error(403)
+            if not cell.submit(self.path):
+                return self.send_error(409)
+            self.send_response(204)
+            self.end_headers()
+
         def do_GET(self):
             path = self.path.partition("?")[0]
             sample = cell.latest_frame
-            if path == "/":
+            extra = cell.web(path) if hasattr(cell,"web") else None
+            if extra:
+                mime,body = extra
+            elif path == "/":
                 mime = "text/html; charset=utf-8"
                 body = """<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <title>Panda 腕部相机</title><style>body{margin:2em auto;max-width:680px;background:#182024;color:#e8eff1;font:18px system-ui}
